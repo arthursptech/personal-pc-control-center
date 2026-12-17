@@ -1,0 +1,14 @@
+[Unit]
+Description=Publish encrypted PC Control Center summary
+After=network-online.target pc-control-center.service
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+LoadCredential=config:/etc/pc-center-cloud/config.json
+ExecStart=/usr/bin/python3 -I /usr/local/bin/pc-center-cloud.py
+TimeoutStartSec=75
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes

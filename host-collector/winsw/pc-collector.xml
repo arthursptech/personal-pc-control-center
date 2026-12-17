@@ -1,0 +1,17 @@
+<service>
+  <id>PCControlCenterCollector</id>
+  <name>PC Control Center Collector</name>
+  <description>Collects hardware and game telemetry and forwards queued batches over the private network.</description>
+  <executable>%BASE%\runtime\bin\java.exe</executable>
+  <arguments>-Djava.io.tmpdir="%BASE%\tmp" -jar "%BASE%\pc-collector.jar" "%BASE%"</arguments>
+  <workingdirectory>%BASE%</workingdirectory>
+  <startmode>Automatic</startmode>
+  <stoptimeout>20 sec</stoptimeout>
+  <stopparentprocessfirst>true</stopparentprocessfirst>
+  <onfailure action="restart" delay="10 sec" />
+  <logpath>%BASE%\logs</logpath>
+  <log mode="roll-by-size">
+    <sizeThreshold>10240</sizeThreshold>
+    <keepFiles>4</keepFiles>
+  </log>
+</service>

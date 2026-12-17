@@ -1,0 +1,5 @@
+/target/
+/bin/*.exe
+/bin/*.dll
+/bridge/bin/
+/bridge/obj/

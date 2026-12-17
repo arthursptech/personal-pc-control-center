@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS snapshot (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    payload BLOB NOT NULL
+);

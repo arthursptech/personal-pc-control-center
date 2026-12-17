@@ -1,0 +1,11 @@
+# Additional loopback targets for Tailscale Serve on the VM.
+services:
+  control-center-ui:
+    ports:
+      - '127.0.0.1:13000:80'
+  ntfy:
+    environment:
+      NTFY_BASE_URL: https://${TAILSCALE_HOSTNAME:?Set TAILSCALE_HOSTNAME in .env}:8443
+      NTFY_UPSTREAM_BASE_URL: https://ntfy.sh
+    ports:
+      - '127.0.0.1:12586:80'

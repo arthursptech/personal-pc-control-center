@@ -1,0 +1,53 @@
+name: Split-host acceptance
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  cloud:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    env:
+      CONTROL_CENTER_API_KEY: test-only-012345678901234567890123456789
+      POSTGRES_PASSWORD: test-only-password
+      NTFY_TOPIC: replay-events
+      TEST_BASE: http://127.0.0.1:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install websockets==15.0.1
+      - run: docker compose up -d --build --wait
+      - name: Verify API through Nginx
+        run: |
+          curl -fsS --retry 24 --retry-delay 3 --retry-all-errors -H "X-API-Key: $CONTROL_CENTER_API_KEY" "$TEST_BASE/api/v1/host/status"
+          curl -fsS "$TEST_BASE/sessions" | grep -i '<html'
+      - name: Verify migrations
+        run: |
+          docker compose exec -T control-center-db psql -U control_center -Atc "select hypertable_name from timescaledb_information.hypertables" | grep -Fx telemetry_samples
+      - run: python tests/replay.py
+      - name: Verify push delivery
+        run: |
+          curl -fsS 'http://127.0.0.1:2586/replay-events/json?poll=1' | python -c 'import json,sys; events=[json.loads(l) for l in sys.stdin]; assert len(events)==3,events'
+      - if: failure()
+        run: docker compose logs --tail=100
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: mvn -B -f host-collector/pom.xml verify
+      - run: mvn -B -f backend/pom.xml verify
+      - shell: pwsh
+        run: |
+          $errors = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path ./setup-windows.ps1), [ref]$null, [ref]$errors)
+          if ($errors) { throw $errors }
+          Get-ChildItem host-collector -Recurse -Filter *.csproj | ForEach-Object { dotnet build $_.FullName -c Release; if ($LASTEXITCODE) {exit 1} }

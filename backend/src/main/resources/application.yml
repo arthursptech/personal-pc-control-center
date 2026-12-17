@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: personal-pc-control-center
+  flyway:
+    enabled: true
+    postgresql:
+      transactional-lock: false
+  task:
+    scheduling:
+      pool:
+        size: 3
+
+control-center:
+  api-key: ${CONTROL_CENTER_API_KEY}
+  ntfy-url: ${NTFY_URL:}

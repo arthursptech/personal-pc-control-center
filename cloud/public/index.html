@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090e19">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="PC Cloud">
+  <link rel="apple-touch-icon" href="/cloud-180.png">
+  <link rel="icon" href="/cloud-192.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <title>Control Center · Cloud</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header><img src="/cloud-192.png" alt="" width="32" height="32"><strong>Control Center</strong><span>Cloud</span><button hidden id="lock">Lock</button></header>
+  <main>
+    <form id="unlock">
+      <h1>PC snapshot</h1>
+      <p>Unlock your read-only report on this device.</p>
+      <button id="passkey" type="button" hidden>Unlock with passkey</button>
+      <label>Snapshot key<input type="password" required id="key" autocomplete="current-password" spellcheck="false" autocapitalize="none"></label>
+      <label class="check"><input id="remember" type="checkbox">Remember me on this device</label>
+      <small>Anyone using this browser can open saved reports. Tap Lock to clear saved sign-in, or set up a passkey after unlocking.</small>
+      <button id="submit">Unlock</button>
+      <button id="forget" type="button" hidden>Forget this device</button>
+    </form>
+    <p role="status" id="notice"></p>
+    <div id="report" hidden>
+      <div class="row"><h1 id="status"></h1><button id="refresh">Refresh</button></div>
+      <p id="when"></p>
+      <div class="metrics" id="sensors"></div>
+      <a id="live" rel="noreferrer">Open live dashboard on Tailscale ↗</a>
+      <nav aria-label="Reports"><a href="#energy">Energy</a><a href="#gaming">Gaming</a><a href="#thermal">Thermals</a><a href="#storage">Drives</a></nav>
+      <section id="energy">
+        <div class="row"><h2>Electricity</h2><select id="range" aria-label="Energy period"><option value="7">7 days</option><option value="31">31 days</option></select></div>
+        <div class="metrics" id="cost"></div>
+        <div class="chart" id="usage"></div>
+        <p>São Paulo · R$0.99588/kWh · 40 W overhead · 90% PSU</p>
+        <details><summary>Daily history</summary><div id="days"></div></details>
+      </section>
+      <section id="gaming">
+        <h2>Gaming performance</h2>
+        <select id="game" aria-label="Game"></select>
+        <div class="chart" id="fps"></div>
+        <p id="comparison"></p>
+        <details><summary>Session history</summary><div id="games"></div></details>
+      </section>
+      <section id="thermal">
+        <div class="row"><h2>Temperatures</h2><select id="mode" aria-label="Temperature statistic"><option value="">Peak</option><option value="Avg">Average</option></select></div>
+        <div class="chart" id="temps"></div>
+        <small>24 hours before sync · 10-minute intervals. Gaps indicate missing readings.</small>
+      </section>
+      <section id="storage"><h2>Drive health</h2><p id="scan"></p><div id="drives"></div></section>
+      <section><h2>Device access</h2><p id="security"></p>
+        <button id="protect">Set up passkey lock</button>
+        <button id="remove" hidden>Forget this device</button>
+        <p id="keyMessage" role="status"></p>
+      </section>
+    </div>
+    <footer>Read-only · On iPhone, use Safari → Share → Add to Home Screen.</footer>
+  </main>
+</body>
+</html>

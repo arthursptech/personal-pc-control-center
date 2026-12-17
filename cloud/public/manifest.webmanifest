@@ -1,0 +1,13 @@
+{
+  "name": "PC Control Center · Cloud",
+  "short_name": "PC Cloud",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#090e19",
+  "theme_color": "#090e19",
+  "icons": [
+    {"src":"/cloud-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"/cloud-512.png","sizes":"512x512","type":"image/png"}
+  ]
+}

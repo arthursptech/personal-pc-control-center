@@ -1,0 +1,58 @@
+name: pc-control-center
+services:
+  control-center-db:
+    image: timescale/timescaledb:2.32.3-pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: control_center
+      POSTGRES_DB: control_center
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      TIMESCALEDB_TELEMETRY: 'off'
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'control_center', '-d', 'control_center']
+      interval: 5s
+      timeout: 3s
+      retries: 24
+    shm_size: 512mb
+  ntfy:
+    image: binwiederhier/ntfy:v2.14.0
+    restart: unless-stopped
+    command: serve
+    environment:
+      NTFY_CACHE_FILE: /var/cache/ntfy/cache.db
+      NTFY_CACHE_DURATION: 72h
+    volumes:
+      - messages:/var/cache/ntfy
+    ports:
+      - '${BIND_IP:-127.0.0.1}:2586:80'
+  control-center-api:
+    build: ./backend
+    volumes:
+      - ./collector-releases:/app/releases:ro
+    restart: unless-stopped
+    depends_on:
+      control-center-db:
+        condition: service_healthy
+      ntfy:
+        condition: service_started
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://control-center-db:5432/control_center
+      SPRING_DATASOURCE_USERNAME: control_center
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      SHUTDOWN_KEY_HASH: ${SHUTDOWN_KEY_HASH:-}
+      SHUTDOWN_AGENT_KEY: ${SHUTDOWN_AGENT_KEY:-}
+      CONTROL_CENTER_API_KEY: ${CONTROL_CENTER_API_KEY:?Set CONTROL_CENTER_API_KEY in .env}
+      NTFY_URL: http://ntfy/${NTFY_TOPIC:?Set a private random NTFY_TOPIC in .env}
+    ports:
+      - '${BIND_IP:-127.0.0.1}:8080:8080'
+  control-center-ui:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on: [control-center-api]
+    ports:
+      - '${BIND_IP:-127.0.0.1}:3000:80'
+volumes:
+  db:
+  messages:
